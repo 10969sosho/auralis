@@ -1,20 +1,14 @@
-# Ship Ticketing
+# Auralis · Ferry reservations
 
-International Ferry Booking System — Malaysia ↔ Philippines (Bongao, Tawi-Tawi ↔ Lahad Datu, Sabah)
+Auralis handles passenger bookings and boarding between Bongao in the Philippines and Lahad Datu in Malaysia.
 
----
+## A return ticket without a sailing
 
-## Daftar Role & Akun
+A passenger can hold a return ticket before a suitable sailing exists. The booking stays open until a matching departure has room. Creating a schedule can assign pending returns. If the sailing is full, the ticket stays open.
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@shipticketing.com | password |
-| Boarding Officer | boarding@shipticketing.com | password |
-| Ticket Counter | counter@shipticketing.com | password |
-| Deportation Officer | deportation@shipticketing.com | password |
-| Passenger | (registrasi sendiri) | (buat sendiri) |
+See the [four open-return scenarios](tests/Feature/OpenReturnTest.php), the [booking flow](tests/Feature/BookingFlowTest.php), and the [capacity service](app/Services/ShipCapacityService.php).
 
----
+The Indonesian guide below covers passenger, counter, boarding, and administrative workflows. Use local accounts and fictional passenger records for the examples.
 
 ## 1. Alur Pembeli (Passenger)
 
@@ -268,7 +262,7 @@ Schedule ──hasMany── DeportationManifest ──hasMany── Deportation
 
 ### 🅰️ Admin — Setup Data Master (TC-01 s.d TC-09)
 
-**Login:** `admin@shipticketing.com` / `password` → buka `/admin`
+Gunakan akun lokal sesuai peran di atas.
 
 | TC | Langkah | Expected Result |
 |----|---------|----------------|
@@ -286,7 +280,7 @@ Schedule ──hasMany── DeportationManifest ──hasMany── Deportation
 
 ### 🅱️ Passenger 1 — Booking + Bayar + Refund (TC-10 s.d TC-17)
 
-**Registrasi:** buka `/register` → isi: `name="Ali Bin Ahmad"`, `email="ali@test.com"`, `password=password123`
+Daftarkan penumpang fiktif melalui `/register` di lingkungan lokal.
 
 | TC | Langkah | Expected Result |
 |----|---------|----------------|
@@ -303,7 +297,7 @@ Schedule ──hasMany── DeportationManifest ──hasMany── Deportation
 
 ### 🅲 Passenger 2 — Booking + Bayar + Boarding (TC-18 s.d TC-22)
 
-**Registrasi:** buka `/register` → isi: `name="Siti Nurhaliza"`, `email="siti@test.com"`, `password=password123`
+Daftarkan penumpang fiktif melalui `/register` di lingkungan lokal.
 
 | TC | Langkah | Expected Result |
 |----|---------|----------------|
@@ -317,7 +311,7 @@ Schedule ──hasMany── DeportationManifest ──hasMany── Deportation
 
 ### 🅳 Boarding Officer — Scan QR Boarding (TC-23 s.d TC-26)
 
-**Login:** `boarding@shipticketing.com` / `password`
+Gunakan akun lokal sesuai peran di atas.
 
 | TC | Langkah | Expected Result |
 |----|---------|----------------|
@@ -330,7 +324,7 @@ Schedule ──hasMany── DeportationManifest ──hasMany── Deportation
 
 ### 🅴 Deportation Officer — Manifes Deportasi (TC-27 s.d TC-30)
 
-**Login:** `deportation@shipticketing.com` / `password`
+Gunakan akun lokal sesuai peran di atas.
 
 | TC | Langkah | Expected Result |
 |----|---------|----------------|
@@ -343,7 +337,7 @@ Schedule ──hasMany── DeportationManifest ──hasMany── Deportation
 
 ### 🅵 Admin — Approve Refund + Audit + Notifikasi (TC-31 s.d TC-36)
 
-**Login:** `admin@shipticketing.com` / `password` → buka `/admin`
+Gunakan akun lokal sesuai peran di atas.
 
 | TC | Langkah | Expected Result |
 |----|---------|----------------|
@@ -366,7 +360,7 @@ Schedule ──hasMany── DeportationManifest ──hasMany── Deportation
 | Passenger | Coba booking tanpa upload passport (harus error), coba booking > 8 penumpang (harus error), coba booking expired (30 menit) |
 | Boarding Officer | Coba scan QR deportasi di boarding scanner (harus invalid), coba manual input booking code palsu |
 | Deportation Officer | Coba scan QR tiket biasa di scanner deportasi (harus invalid) |
-| Ticket Counter | Login sebagai counter@shipticketing.com, coba akses menu yang tersedia |
+| Ticket Counter | Login sebagai petugas loket, coba akses menu yang tersedia |
 
 ---
 
