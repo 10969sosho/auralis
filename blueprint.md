@@ -1533,13 +1533,11 @@ CACHE_DRIVER=file
 SESSION_DRIVER=file
 ```
 
-REVISI & account
+### Akun untuk simulasi
+
+Gunakan akun lokal dengan data fiktif untuk setiap peran. Simpan kredensial di luar repositori.
 
 
-boarding@shipticketing.com password 
-
-counter@shipticketing.com
-password 
 admin@shipticketing.com
 password
 
