@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Services\ShipCapacityService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class OpenReturnTicket extends Model
@@ -43,19 +44,24 @@ class OpenReturnTicket extends Model
      */
     public function assignIfPossible(): bool
     {
-        if ($this->status !== 'open' || ! $this->return_date || ! $this->schedule()) {
-            return false;
-        }
+        return DB::transaction(function (): bool {
+            // Serialize assignments against the same daily fleet capacity.
+            DB::table('master_ships')->orderBy('id')->lockForUpdate()->get(['id']);
+            $ticket = self::query()->lockForUpdate()->findOrFail($this->id);
+            if ($ticket->status !== 'open' || ! $ticket->return_date || ! $ticket->schedule()) {
+                return false;
+            }
 
-        if (! app(ShipCapacityService::class)->canAllocate($this->return_date->toDateString(), 1)) {
-            Log::warning('Open return ticket left unassigned: ship capacity exceeded', [
-                'open_return_ticket_id' => $this->id,
-                'return_date' => $this->return_date->toDateString(),
-            ]);
+            if (! app(ShipCapacityService::class)->canAllocate($ticket->return_date->toDateString())) {
+                Log::warning('No remaining capacity for return ticket', ['open_return_ticket_id' => $ticket->id]);
 
-            return false;
-        }
+                return false;
+            }
 
-        return $this->update(['status' => 'assigned']);
+            $assigned = $ticket->update(['status' => 'assigned']);
+            $this->refresh();
+
+            return $assigned;
+        }, 3);
     }
 }

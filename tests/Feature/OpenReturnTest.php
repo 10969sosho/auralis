@@ -110,7 +110,9 @@ class OpenReturnTest extends TestCase
 
         $this->assertSame('open', $booking->openReturnTicket->status);
 
+        $staleTicket = $booking->openReturnTicket;
         $this->makeSchedule($returnDate);
+        $this->assertFalse($staleTicket->assignIfPossible());
 
         $this->assertSame('assigned', $booking->fresh()->openReturnTicket->status);
     }
@@ -126,5 +128,15 @@ class OpenReturnTest extends TestCase
 
         $this->assertSame('open', $booking->openReturnTicket->status);
         $this->assertSame(0, OpenReturnTicket::where('status', 'assigned')->count());
+    }
+
+    public function test_second_return_stays_open_after_last_seat_is_assigned(): void
+    {
+        $day = Carbon::now()->addDays(7)->toDateString();
+        $this->makeSchedule($day);
+        \DB::table('master_ships')->update(['capacity' => 0]);
+        \DB::table('master_ships')->where('id', \DB::table('master_ships')->min('id'))->update(['capacity' => 1]);
+        $this->assertSame('assigned', $this->bookReturn($day)->openReturnTicket->status);
+        $this->assertSame('open', $this->bookReturn($day)->openReturnTicket->status);
     }
 }

@@ -2,13 +2,17 @@
 
 Auralis handles passenger bookings and boarding between Bongao in the Philippines and Lahad Datu in Malaysia.
 
+## Automated checks
+
+The booking suite runs on SQLite. The dependency lock targets PHP 8.3. See the [workflow](.github/workflows/quality.yml) for the commands.
+
 ## A return ticket without a sailing
 
 A passenger can hold a return ticket before a suitable sailing exists. When a [return ticket](app/Models/OpenReturnTicket.php) is checked for assignment, the system looks for the first scheduled departure on the requested date. It counts assigned and used returns for that day against the combined capacity of all ships. If the daily pool is full, the ticket stays open.
 
 This is a daily allocation rule. A ticket carries a return date without a specific sailing ID, so assignment alone cannot guarantee a seat on a particular vessel.
 
-See the [four open-return scenarios](tests/Feature/OpenReturnTest.php), the [booking flow](tests/Feature/BookingFlowTest.php), and the [capacity service](app/Services/ShipCapacityService.php).
+See the [open-return scenarios](tests/Feature/OpenReturnTest.php), the [booking flow](tests/Feature/BookingFlowTest.php), and the [capacity service](app/Services/ShipCapacityService.php).
 
 The Indonesian guide below covers passenger, counter, boarding, and administrative workflows. Use local accounts and fictional passenger records for the examples.
 
