@@ -4,7 +4,9 @@ Auralis handles passenger bookings and boarding between Bongao in the Philippine
 
 ## A return ticket without a sailing
 
-A passenger can hold a return ticket before a suitable sailing exists. The booking stays open until a matching departure has room. Creating a schedule can assign pending returns. If the sailing is full, the ticket stays open.
+A passenger can hold a return ticket before a suitable sailing exists. When a [return ticket](app/Models/OpenReturnTicket.php) is checked for assignment, the system looks for the first scheduled departure on the requested date. It counts assigned and used returns for that day against the combined capacity of all ships. If the daily pool is full, the ticket stays open.
+
+This is a daily allocation rule. A ticket carries a return date without a specific sailing ID, so assignment alone cannot guarantee a seat on a particular vessel.
 
 See the [four open-return scenarios](tests/Feature/OpenReturnTest.php), the [booking flow](tests/Feature/BookingFlowTest.php), and the [capacity service](app/Services/ShipCapacityService.php).
 
